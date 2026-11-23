@@ -10,7 +10,7 @@
 <h3 class="my-3">{{ $product->name }}</h3>
 
 <div class="mb-2">
-    @if ($product->status == 1)
+    @if ($product->status == 0)
         <span class="badge badge-success">Active</span>
     @else
         <span class="badge badge-secondary">Inactive</span>

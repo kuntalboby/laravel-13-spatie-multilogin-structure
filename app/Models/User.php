@@ -42,4 +42,11 @@ class User extends Authenticatable
             $builder->where('is_deleted', '0');
         });
     }
+
+    public function customerAddresses(){
+        return $this->hasMany(CustomerAddress::class);
+    }
+    public function customerDetail(){
+        return $this->hasOne(CustomerDetail::class);
+    }
 }

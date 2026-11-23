@@ -1,7 +1,7 @@
-@section('title', 'Manager :' . $user->first_name)
+@section('title', ' :' . $user->first_name)
 <x-admin.inner>
     @php
-$params['title'] = 'Manager ' . $user->first_name;
+$params['title'] = ' ' . $user->first_name;
     @endphp
     <x-admin.breadcrumb :params="$params" />
     <section class="content">
@@ -29,7 +29,7 @@ $params['title'] = 'Manager ' . $user->first_name;
                     <!-- general form elements -->
                     <div class="card card-primary card-outline">
                         <div class="card-header">
-                            <h3 class="card-title">Edit Manager : {{ $user->first_name . ' ' . $user->last_name }}</h3>
+                            <h3 class="card-title">Edit  : {{ $user->first_name . ' ' . $user->last_name }}</h3>
                             <div class="card-tools">
 
                                 <a href="{{route('admin.manager.index')}}" class="btn btn-light">
@@ -48,13 +48,13 @@ $params['title'] = 'Manager ' . $user->first_name;
                                     <div class="col-md-2">
                                         <div class="form-group">
                                             <label for="gender">Gender *</label>
-                                            <select class="form-control" name="gender" id="gender">
-                                                @foreach ($gender as $gk => $gen)
-                                                <option value="{{ $gk }}"
-                                                @if ($user->gender == $gk)
-                                                   selected="selected" 
-                                                @endif
-                                                >{{$gen}}</option>
+                                            <select class="form-control" name="gender_id" id="gender_id">
+                                                @foreach ($genders as $gen)
+                                                    <option value="{{ $gen->id }}"
+                                                    @if ($user->gender_id == $gen->id)
+                                                       selected="selected" 
+                                                    @endif
+                                                    >{{$gen->name}}</option>
                                                 @endforeach
                                                 
                                             </select>

@@ -49,7 +49,7 @@ $params['title'] = 'Roles & Permissions';
                             <div class="card-body">
                                 <div class="tab-content" id="custom-tabs-five-tabContent">
                                     <div class="tab-pane fade show active" id="custom-tabs-five- @php $role @endphp" role="tabpanel"
-                                        aria-labelledby="custom-tabs-five- @php $role @endphp -tab">
+                                        aria-labelledby="custom-tabs-five-@php echo $role @endphp-tab">
                                         <div class="overlay-wrapper">
                                             {{-- strarts --}}
                                     <form method="POST" action="{{ route('admin.permissions.update', $role->name) }}">

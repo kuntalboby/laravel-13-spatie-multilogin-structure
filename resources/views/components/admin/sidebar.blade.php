@@ -166,6 +166,30 @@
                         
                     </ul>
                 </li>
+                <li class="nav-item
+                                @if (request()->routeIs('admin.orders.*')) 
+                                menu-is-opening menu-open @endif">
+                    <a href="javascript:void(0);" class="nav-link
+                                    @if (request()->routeIs('admin.orders.*')) active @endif
+                                    ">
+                        <i class="nav-icon fas fa-tachometer-alt"></i>
+                        <p>
+                           Order Management
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="{{ route('admin.orders.index') }}"
+                                class="nav-link
+                                  @if (request()->routeIs('admin.orders.index')) active @endif">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Order List</p>
+                            </a>
+                        </li>
+                    </ul>
+
+                    </li>
                 @endhasanyrole
                 
             </ul>

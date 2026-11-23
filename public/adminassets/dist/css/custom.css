@@ -23,3 +23,45 @@
 .select2-container--default .select2-selection--single .select2-selection__arrow {
     height: 36px !important;
 }
+.color-mask-label {
+    display: block;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+
+/* Hide the default browser checkbox */
+.color-mask-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Default card style */
+.color-card {
+    height: 50px;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+    transition: all 0.2s ease-in-out;
+}
+
+/* Green outline when checked */
+.color-mask-input:checked+.color-card {
+    border: 2px solid #28a745 !important;
+    box-shadow: 0 0 6px rgba(40, 167, 69, 0.4);
+}
+.selectedProductForOrder{
+    background: #408872;
+    padding: 10px;
+    color: #fff;
+    border-radius: 5px;
+}
+.selectedProductForOrder .item-qty{ background: transparent; color: #fff;}
+.addtforOrder{ 
+    padding-left: 10px;
+    background-color: #ebfcf4;
+    color: #000;
+    cursor:pointer;
+    margin: 5px 0;
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+    border-radius: 5px
+}

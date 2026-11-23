@@ -1,7 +1,7 @@
 @section('title', 'Product : ' . $productInfo->name)
 <x-admin.inner>
     @php
-$params['title'] = 'Product : ' . ($productInfo->brand->name ?? '') . ' - ' . $productInfo->name;
+        $params['title'] = 'Product : ' . ($productInfo->brand->name ?? '') . ' - ' . $productInfo->name;
     @endphp
     <x-admin.breadcrumb :params="$params" />
 

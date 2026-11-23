@@ -119,6 +119,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::delete('products/{randomid}', [ProductController::class, 'destroy'])->name('masters.products.destroy');
 
 
+    //Order Routes
+
+    Route::get('orders/index', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/create', [OrderController::class, 'create'])->name('orders.create');
+    Route::post('orders/search-product', [OrderController::class, 'searchProducts'])
+            ->name('orders.search-product');
+    Route::post('orders/save-to-cart', [OrderController::class, 'productStore'])->name('orders.save-to-cart');
+    Route::post('orders/search-customer', [OrderController::class, 'searchCustomer'])->name('orders.search-customer');
+    Route::post('orders/save-customer', [OrderController::class, 'saveCustomer'])->name('orders.save-customer');
+    Route::post('orders/cart-info', [OrderController::class, 'getCartData'])->name('orders.cart-info');
+    Route::post('orders/order-action', [OrderController::class, 'orderAction'])->name('orders.order-action');
+
+
 
 
 

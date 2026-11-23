@@ -14,6 +14,7 @@ use App\Models\ProductGallery;
 use App\Models\ProductPrice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -29,8 +30,8 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 class ProductController extends Controller
 {
     //
-    public function index(Request $request)
-{
+    public function index(Request $request){
+    Gate::authorize('view', Product::class);
     if ($request->ajax()) {
         $query = Product::with(
             [
@@ -120,24 +121,10 @@ class ProductController extends Controller
             ->toJson();
     }
 
-        return view('admin.products.index');
-
-
+      return view('admin.products.index');
     }
-
-    public function create(){
-        $allCategories = Category::whereDoesntHave('children')->select(['id','name'])->get();
-        $allBrands = Brand::all();
-        $genders = Gender::all();
-
-        $formSteps = [1=>'Basic',2=>'Variations',3=>'Gallery'];
-
-        return view('admin.products.create', compact('allBrands', 'allCategories','genders','formSteps'));
-
-    }
-
-
     public function viewProduct(string $slug){
+        Gate::authorize('view', Product::class);
         $productInfo = Product::where('randomid', $slug)->with(
             [
                 'category:id,name',
@@ -156,7 +143,20 @@ class ProductController extends Controller
 
     }
 
+    public function create(){
+         Gate::authorize('create', Product::class);
+        $allCategories = Category::whereDoesntHave('children')->select(['id','name'])->get();
+        $allBrands = Brand::all();
+        $genders = Gender::all();
+
+        $formSteps = [1=>'Basic',2=>'Variations',3=>'Gallery'];
+
+        return view('admin.products.create', compact('allBrands', 'allCategories','genders','formSteps'));
+
+    }
+
     public function storeProduct( ProductInfoRequest $request){
+        Gate::authorize('create', Product::class);
         $validated = $request->validated();
         $imageName = null;
             try {
@@ -227,6 +227,7 @@ class ProductController extends Controller
     }
 
     public function basicUpdate( ProductInfoRequest $request , string $slug){
+        Gate::authorize('update', Product::class);
         $prodImage = Product::where('randomid', $slug)->pluck('image')->first();
         // return $prod->get('image');
         $validated = $request->validated();
@@ -303,6 +304,7 @@ class ProductController extends Controller
     }
 
     public function editProduct(string $slug){
+        Gate::authorize('update', Product::class);
         $allCategories = Category::whereDoesntHave('children')->select(['id','name'])->get();
         $allBrands = Brand::all();
         $genders = Gender::all();
@@ -340,6 +342,8 @@ class ProductController extends Controller
     }
 
     public function  actionVariation(Request $request, string $randomid){
+        Gate::authorize('update', Product::class);
+
         $product   = Product::where('randomid', $randomid)->firstOrFail();
         $now       = now();
         $rows      = [];
@@ -447,6 +451,7 @@ class ProductController extends Controller
     }
 
     public function downloadAllVariationExcel(Request $request, string $randomid){
+        Gate::authorize('update', Product::class);
     $product = Product::where('randomid', $randomid)->firstOrFail();
 
     $data = $request->validate([
@@ -561,6 +566,7 @@ private function sellingPrice(Product $product, float $mrp, float $discount): fl
 
 public function uploadVariationExcel(Request $request, string $randomid)
 {
+    Gate::authorize('update', Product::class);
     $product = Product::where('randomid', $randomid)->firstOrFail();
 
     $request->validate([
@@ -746,6 +752,7 @@ public function uploadVariationExcel(Request $request, string $randomid)
 
 
     public function uploadColorMedia(Request $request, string $randomid){
+        Gate::authorize('update', Product::class);
     $product = Product::where('randomid', $randomid)->firstOrFail();
 
     $request->validate([
@@ -818,6 +825,7 @@ public function uploadVariationExcel(Request $request, string $randomid)
 /* ------------------------------------------------------------------ */
 public function deleteColorMedia(string $randomid, int $id)
 {
+    Gate::authorize('delete', Product::class);
     $product = Product::where('randomid', $randomid)->firstOrFail();
 
     // scoped to the product, so an id from another product can't be removed
@@ -833,6 +841,7 @@ public function deleteColorMedia(string $randomid, int $id)
 
 public function sortColorMedia(Request $request, string $randomid)
 {
+    Gate::authorize('update', Product::class);
     $product = Product::where('randomid', $randomid)->firstOrFail();
 
     $data = $request->validate([
@@ -862,6 +871,7 @@ public function sortColorMedia(Request $request, string $randomid)
 }
 
     public function destroy(string $randomid){
+        Gate::authorize('delete', Product::class);
     $product = Product::where('randomid', $randomid)->firstOrFail();
     $product->update(['is_deleted' => '1']); // soft delete, matches your other tables
 

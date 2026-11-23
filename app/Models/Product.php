@@ -44,6 +44,7 @@ class Product extends Model
      public function galleries(){
       return $this->hasMany(ProductGallery::class)->orderBy('sorting_order');
     }
+
    //   public function brandSizes(){
    //      return $this->hasMany(BrandSize::class);
    //   }
@@ -68,6 +69,8 @@ class Product extends Model
 
          return $slug;
 }
+
+
 
 
 }

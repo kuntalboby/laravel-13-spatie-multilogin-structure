@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Shared;
 
 use App\Http\Controllers\Controller;
+use App\Models\Gender;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -98,7 +99,7 @@ class ManagerController extends Controller
                                 'email'        => $request->email,
                                 'first_name'   => $request->first_name,
                                 'last_name' => $request->last_name,
-                                'gender'    => $request->gender,
+                                'gender_id'    => $request->gender_id,
                                 'status'      => $request->has('status') ? $request->status : '1',
                         ]);
                         session()->flash('response','success');
@@ -108,13 +109,13 @@ class ManagerController extends Controller
 
             }
 
-             $gender = ['M' => 'Male', 'F' => 'Female', 'T' => 'Transgender'];
+             $genders = Gender::all();
              $status = [0 => 'Active', 1 => 'Pending', 2=>'Suspended',4=>'Inactive'];
         //   Gate::authorize('manager.view');
           
             
           
-          return view('admin.manager.edit',compact('user','gender','status'));
+          return view('admin.manager.edit',compact('user','genders','status'));
 
            
 

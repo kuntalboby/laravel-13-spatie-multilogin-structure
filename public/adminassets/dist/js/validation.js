@@ -89,3 +89,4 @@ $('#createManager').validate({
         $(element).removeClass('is-invalid');
     }
 });
+

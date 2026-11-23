@@ -29,6 +29,8 @@
     <link rel="stylesheet" href="{{asset('adminassets/plugins/summernote/summernote-bs4.min.css') }}">
     @stack('cssLinks')
     <link rel="stylesheet" href="{{asset('adminassets/dist/css/custom.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="base-url" content="{{ config('app.BASE_URL') }}">
 </head>
 
 <body class="hold-transition sidebar-mini layout-fixed">
