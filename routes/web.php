@@ -157,10 +157,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     //Reports & Statistics
     Route::get('report', [ReportsController::class, 'index'])->name('report.index');
-    Route::withoutMiddleware(['prevent-back-history'])->post('report/generate-order-report', [ReportsController::class, 'generateOrderReport'])->name('report.generate-order-report');
+    Route::withoutMiddleware(['prevent-back-history'])
+        ->post('report/generate-order-report', [ReportsController::class, 'generateOrderReport'])
+        ->name('report.generate-order-report');
     Route::get('report/stocks', [ReportsController::class, 'stocks'])->name('report.stocks');
     Route::withoutMiddleware(['prevent-back-history'])
-        ->post('report/generate-order-report', [ReportsController::class, 'generateStockReport'])
+        ->post('report/generate-stock-report', [ReportsController::class, 'generateStockReport'])
         ->name('report.generate-stock-report');
 
     Route::post('report/product-variants', [ReportsController::class, 'productVariants'])->name('report.product-variants');

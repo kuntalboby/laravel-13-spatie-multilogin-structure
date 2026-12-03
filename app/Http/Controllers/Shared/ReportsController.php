@@ -36,6 +36,7 @@ class ReportsController extends Controller
     {
         // Logic for generating reports and statistics
         $statuses = StatusMaster::select('id', 'meaning')->get();
+        $orderRange = $this->orderRange;
         return view('admin.reports.index', compact('statuses','orderRange'));
     }
     public function generateOrderReport(Request $request)

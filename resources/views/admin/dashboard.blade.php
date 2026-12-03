@@ -10,16 +10,30 @@ $params['title'] = 'Welcome ' . auth()->user()->first_name . ' ' . auth()->user(
                 <div class="row">
                     <div class="col-lg-3 col-6">
                         <!-- small box -->
-                        <div class="small-box bg-info">
+                        <div class="small-box" style="background: {{ $dahsboardStatus['pending_orders']->first()->statusMaster->color ?? '#17a2b8' }}; color: #000;">
                             <div class="inner">
-                                <h3>150</h3>
-    
-                                <p>New Orders</p>
+                                <h3>{{ $dahsboardStatus['pending_orders']->count() }}</h3>
+                                <p>Pending Orders</p>
                             </div>
                             <div class="icon">
                                 <i class="ion ion-bag"></i>
                             </div>
-                            <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+                            <a href="{{ route('admin.orders.index') }}" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-6">
+                        <!-- small box -->
+                        <div class="small-box"
+                            style="background: {{ $dahsboardStatus['shipped_orders']->first()->statusMaster->color ?? '#17a2b8' }}; color: #000;">
+                            <div class="inner">
+                                <h3>{{ $dahsboardStatus['shipped_orders']->count() }}</h3>
+                                <p>Shipped Orders</p>
+                            </div>
+                            <div class="icon">
+                                <i class="ion ion-bag"></i>
+                            </div>
+                            <a href="{{ route('admin.orders.index') }}" class="small-box-footer">More info <i
+                                    class="fas fa-arrow-circle-right"></i></a>
                         </div>
                     </div>
                     <!-- ./col -->
@@ -27,23 +41,7 @@ $params['title'] = 'Welcome ' . auth()->user()->first_name . ' ' . auth()->user(
                         <!-- small box -->
                         <div class="small-box bg-success">
                             <div class="inner">
-                                <h3>53<sup style="font-size: 20px">%</sup></h3>
-    
-                                <p>Bounce Rate</p>
-                            </div>
-                            <div class="icon">
-                                <i class="ion ion-stats-bars"></i>
-                            </div>
-                            <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
-                        </div>
-                    </div>
-                    <!-- ./col -->
-                    <div class="col-lg-3 col-6">
-                        <!-- small box -->
-                        <div class="small-box bg-warning">
-                            <div class="inner">
-                                <h3>44</h3>
-    
+                                <h3>{{$dahsboardStatus['user_count']}}</h3>
                                 <p>User Registrations</p>
                             </div>
                             <div class="icon">
@@ -57,9 +55,13 @@ $params['title'] = 'Welcome ' . auth()->user()->first_name . ' ' . auth()->user(
                         <!-- small box -->
                         <div class="small-box bg-danger">
                             <div class="inner">
-                                <h3>65</h3>
+                                <h3> {{ $dahsboardStatus['product_count'] }}
+                                <small style="color: #f5d9d9; font-size: 12px;">
+                                    Variants {{ $dahsboardStatus['product_variant'] }}
+                                </small>
+                                </h3>
     
-                                <p>Unique Visitors</p>
+                                <p>Products</p>
                             </div>
                             <div class="icon">
                                 <i class="ion ion-pie-graph"></i>
