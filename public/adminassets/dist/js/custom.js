@@ -77,4 +77,10 @@ $(function () {
 
 });
 
+function switchingTabs(tabId) {
+    $('.orderStep').removeClass('show active');
+    $('.switchTabs').removeClass('active');
+    $('#tab-' + tabId).addClass('active');
+    $('#orderStep-' + tabId).addClass('show active').removeClass('d-none');
+}
 

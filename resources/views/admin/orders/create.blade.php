@@ -10,6 +10,7 @@ $params['title'] = 'Place Order';
                 <div class="row">
                     <!-- left column -->
                     <div class="col-md-12">
+                        <div class="alertBox py-1 mb-2" id="response"></div>
                         <div>
                             @if (session('message'))
                                 <div class="alertBox">
@@ -80,6 +81,7 @@ $params['title'] = 'Place Order';
                                                 <x-admin.order-segments.customer-form
                                                 :customerTypes="$customerTypes"
                                                 :genders="$genders"
+                                                :customers="$customers"
                                                 />
                                             </div>
                                         </div>

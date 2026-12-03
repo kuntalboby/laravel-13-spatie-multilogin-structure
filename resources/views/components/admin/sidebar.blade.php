@@ -163,6 +163,14 @@
                                 <p>Products</p>
                             </a>
                         </li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('admin.masters.customers.index') }}"
+                                class="nav-link @if(request()->routeIs('masters.customers.index.*')) active @endif">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Customers</p>
+                            </a>
+                        </li>
                         
                     </ul>
                 </li>
@@ -190,6 +198,36 @@
                     </ul>
 
                     </li>
+
+                <li class="nav-item
+                    @if (request()->routeIs('admin.reports.*')) 
+                     menu-is-opening menu-open @endif">
+                    <a href="javascript:void(0);" class="nav-link
+                     @if (request()->routeIs('admin.reports.*')) active @endif">
+                        <i class="nav-icon fas fa-tachometer-alt"></i>
+                        <p>
+                           Report & Statistics
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="{{ route('admin.report.index') }}" class="nav-link
+                                 @if (request()->routeIs('admin.report.index')) active @endif">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Order Reports</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('admin.report.stocks') }}" class="nav-link
+                                @if (request()->routeIs('admin.report.stocks')) active @endif">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Stock Reports</p>
+                            </a>
+                        </li>
+                    </ul>
+                
+                </li>
                 @endhasanyrole
                 
             </ul>

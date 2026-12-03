@@ -44,14 +44,14 @@
         
                         <!-- Shipping Charges Field -->
                         <div class="d-flex align-items-center mr-md-4 mb-2 mb-sm-0">
-                            <label for="shipping_charge" class="text-muted small font-weight-bold mb-0 mr-2 text-nowrap">
+                            <label for="delivery_charges" class="text-muted small font-weight-bold mb-0 mr-2 text-nowrap">
                                 Shipping Charges (if any):
                             </label>
                             <div class="input-group input-group-sm" style="width: 120px;">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text">₹</span>
                                 </div>
-                                <input type="number" id="shipping_charge" name="shipping_charge" class="form-control text-right"
+                                <input type="number" id="delivery_charges" name="delivery_charges" class="form-control text-right"
                                     value="0.00" min="0" step="0.01" placeholder="0.00">
                             </div>
                         </div>
@@ -217,7 +217,13 @@
 
                 
             </form>
+            <div class="card-body d-none" id="errorContainer">
+                <div class="alert alert-danger">
+                    <ul id="orderErrors" class="orderErrors"></ul>
+                </div>
+            </div>
             <div class="card-footer p-3">
+
                 <button type="button" class="btn btn-success btn-block font-weight-bold submitOrder" onclick="orderAction('S');">
                     <i class="fas fa-check-circle mr-1"></i> <span id="order_S">Place Order</span>
                 </button>

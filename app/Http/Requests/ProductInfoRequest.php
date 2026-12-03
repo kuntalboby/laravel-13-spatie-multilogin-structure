@@ -16,6 +16,11 @@ class ProductInfoRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void{
+        $this->merge([
+            'gst' => $this->gst ?? 0,
+        ]);
+    }
     /**
      * Get the validation rules that apply to the request.
      *
@@ -26,7 +31,8 @@ class ProductInfoRequest extends FormRequest
         return [
            
                     'name' => ['required', 'max:100'],
-                    'gst'  => ['nullable','between:0,100'],
+                    'gst'  => ['nullable'],
+                    'existing_gst'  => ['required','between:0,100'],
                     'category_id' => ['required','exists:categories,id'],
                     'brand_id' => ['required','exists:brands,id'],
                     'gender_id' => ['required','exists:genders,id'],

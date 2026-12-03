@@ -65,3 +65,36 @@
     box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
     border-radius: 5px
 }
+
+
+.multiAddressBoxs label {
+    width: 100%;
+}
+
+.multiAddressBoxs .card-input-element {
+    display: none;
+}
+
+.multiAddressBoxs .card-input {
+    margin: 10px;
+    padding: 0px;
+}
+
+.multiAddressBoxs .card-input:hover {
+    cursor: pointer;
+}
+
+.multiAddressBoxs .card-input-element:checked+.card-input {
+    box-shadow: 0 0 1px 1px #2ecc71;
+}
+.multiAddressBoxs .card-input{ max-width: 100%;}
+.multiAddressBoxs .checked{ background: #47d647;}
+.addressOption .card-tools{
+    background: #fff;
+        padding: 5px;
+        border-radius: 25px;
+        height: 30px;
+        width: 30px;
+        margin: 0 auto;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+}

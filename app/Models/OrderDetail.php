@@ -18,16 +18,19 @@ class OrderDetail extends Model
     public function product(){
         return $this->belongsTo(Product::class);
     }
-    public function brand(){
-        return $this->belongsTo(Brand::class);
+     public function productPrice(){
+        return $this->belongsTo(ProductPrice::class);
     }
-    public function brandSize(){
-        return $this->belongsTo(BrandSize::class);
-    }
-    public function color(){
-        return $this->belongsTo(Color::class);
-    }
-    public function gender(){
-        return $this->belongsTo(Gender::class);
-    }
+    // public function brand(){
+    //     return $this->belongsTo(Brand::class);
+    // }
+    // public function brandSize(){
+    //     return $this->belongsTo(BrandSize::class);
+    // }
+    // public function color(){
+    //     return $this->belongsTo(Color::class);
+    // }
+    // public function gender(){
+    //     return $this->belongsTo(Gender::class);
+    // }
 }

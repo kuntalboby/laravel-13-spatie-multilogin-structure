@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\Admin\ModuleController;
 use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Shared\CustomersController;
+use App\Http\Controllers\Shared\ReportsController;
 use Illuminate\Support\Facades\Route;
 // routes/web.php
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Shared\ManagerController;
 use App\Http\Controllers\Auth\LogoutController;
-use App\Http\Controllers\Shared\{DashboardController, MastersController, ProductController, OrderController};
+use App\Http\Controllers\Shared\{ DashboardController, MastersController, ProductController, OrderController};
 
 Route::view('/','welcome')->name('/');
         Route::get('/reset-password/{token}', function ($token) {
@@ -30,7 +32,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
 
     // Admin + Manager
-    Route::middleware(['auth', 'role:admin|manager'])->group(function () {
+    Route::middleware(['auth', 'role:admin|manager','prevent-back-history'])->group(function () {
         Route::get('logout', [LogoutController::class, 'logout'])->name('logout');
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
         // Route::resource('products', ProductController::class);
@@ -88,8 +90,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     //Brand Sizes routes
     Route::get('masters/brand/sizes/{slug}', [MastersController::class, 'brandSizes'])->name('masters.brand.sizes');
     Route::get('masters/brand/create-size/{slug}', [MastersController::class, 'createBrandSize'])->name('masters.brand.createSize');
-    Route::post('masters/brand/store-size/{slug}', [MastersController::class, 'storeBrandSizeCsvExport'])->name('masters.store.brand.size');
-    Route::post('masters/brand/upload-brand-sizes/{slug}', [MastersController::class, 'uploadBrandSizes'])->name('masters.upload.brand.sizes');
+    Route::withoutMiddleware(['prevent-back-history'])->post('masters/brand/store-size/{slug}', [MastersController::class, 'storeBrandSizeCsvExport'])->name('masters.store.brand.size');
+    Route::withoutMiddleware(['prevent-back-history'])->post('masters/brand/upload-brand-sizes/{slug}', [MastersController::class, 'uploadBrandSizes'])->name('masters.upload.brand.sizes');
     
 
 
@@ -117,6 +119,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
     ->name('masters.products.variations.upload-excel');
 
     Route::delete('products/{randomid}', [ProductController::class, 'destroy'])->name('masters.products.destroy');
+    // customers
+    Route::get('customers/index',  [CustomersController::class, 'index'])->name('masters.customers.index');
+    Route::get('customers/create', [CustomersController::class, 'create'])->name('masters.customers.create');
+    Route::get('customer/addresses/{slug}', [CustomersController::class, 'addresses'])->name('masters.customer.addresses');
+    Route::post('customers/store', [CustomersController::class, 'store'])->name('masters.customers.store');
+    Route::get('customer/edit/{slug}', [CustomersController::class, 'updateCustomer'])->name('masters.customer.edit');
+    Route::put('customer/edit/{slug}', [CustomersController::class, 'updateCustomer'])->name('masters.customer.update');
+    Route::put('customer/create-update-address/{userSlug}/{slug?}', [CustomersController::class, 'createOrUpdateAddress'])->name('masters.customer.create-update-address');
+
+
+
+
 
 
     //Order Routes
@@ -130,14 +144,27 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('orders/save-customer', [OrderController::class, 'saveCustomer'])->name('orders.save-customer');
     Route::post('orders/cart-info', [OrderController::class, 'getCartData'])->name('orders.cart-info');
     Route::post('orders/order-action', [OrderController::class, 'orderAction'])->name('orders.order-action');
-
-
-
-
-
-
-
+    Route::post('orders/remove-from-cart', [OrderController::class, 'restoreCartSession'])->name('orders.remove-from-cart');
+    Route::post('orders/update-order-status', [OrderController::class, 'orderStatusChnage'])->name('orders.update-order-status');
     
+    // 
+    Route::get('orders/order-view/{slug}', [OrderController::class, 'orderView'])->name('order.order-view');
+    
+    Route::post('orders/{orderNumber}/download-invoice', [OrderController::class, 'downloadInvoice'])
+    ->name('orders.download-invoice');
+    // Route::get('orders/order-invoice', [OrderController::class, 'orderStatusChnage'])->name('orders.order-view');
+
+
+    //Reports & Statistics
+    Route::get('report', [ReportsController::class, 'index'])->name('report.index');
+    Route::withoutMiddleware(['prevent-back-history'])->post('report/generate-order-report', [ReportsController::class, 'generateOrderReport'])->name('report.generate-order-report');
+    Route::get('report/stocks', [ReportsController::class, 'stocks'])->name('report.stocks');
+    Route::withoutMiddleware(['prevent-back-history'])
+        ->post('report/generate-order-report', [ReportsController::class, 'generateStockReport'])
+        ->name('report.generate-stock-report');
+
+    Route::post('report/product-variants', [ReportsController::class, 'productVariants'])->name('report.product-variants');
+
     //delete route for both category and size
     Route::get('masters/delete/{mode}/{slug}', [MastersController::class, 'masterDelete'])->name('masters.delete');
     //manager

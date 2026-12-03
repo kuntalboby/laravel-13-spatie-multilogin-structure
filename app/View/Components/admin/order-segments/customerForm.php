@@ -1,12 +1,12 @@
 <?php
 
-namespace App\View\Components\admin\order-segments;
+namespace App\View\Components\admin\orderSegments;
 
 use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
-class order-summary extends Component
+class customerForm extends Component
 {
     /**
      * Create a new component instance.
@@ -21,6 +21,6 @@ class order-summary extends Component
      */
     public function render(): View|Closure|string
     {
-        return view('components.admin.order-segments.order-summary');
+        return view('components.admin.order-segments.customer-form');
     }
 }

@@ -12,6 +12,7 @@ use App\Models\Gender;
 use App\Models\Product;
 use App\Models\ProductGallery;
 use App\Models\ProductPrice;
+use App\Models\StockMovement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -40,7 +41,7 @@ class ProductController extends Controller
         'productPrices:id,product_id,brand_size_id',
         'productPrices.brandSize:id,size'
         ])
-            ->select(['products.id','products.name','products.category_id','products.brand_id',
+        ->select(['products.id','products.name','products.category_id','products.brand_id',
                 'products.status','products.randomid','products.image','products.form_step_counter']);
 
         return DataTables::eloquent($query)
@@ -107,10 +108,8 @@ class ProductController extends Controller
                     </a>
                     <a href="' . $edit . '" class="" title="Edit Product">
                         <i class="fas fa-pen text-info"></i>
-                    </a>
-                    
-                    ';
-                    ';
+                    </a>';
+                   
                     
                     // <button type="button" class=""
                     //         data-url="' . $del . '">
@@ -226,82 +225,91 @@ class ProductController extends Controller
 
     }
 
-    public function basicUpdate( ProductInfoRequest $request , string $slug){
-        Gate::authorize('update', Product::class);
-        $prodImage = Product::where('randomid', $slug)->pluck('image')->first();
-        // return $prod->get('image');
-        $validated = $request->validated();
-        $imageName =$prodImage;
-            // return $validated;
-            try {               
-                
-                    if ($request->hasFile('image')) {
-                            $file     = $request->file('image');
-                            $filename = $file->hashName();
+    public function basicUpdate(ProductInfoRequest $request, string $slug){
+    Gate::authorize('update', Product::class);
 
-                            $file->storeAs('products', $filename, 'public');
+    // return $request;
+    $product = Product::where('randomid', $slug)->firstOrFail();
+    $validated = $request->validated();
 
-                            $manager = new ImageManager(new Driver()); // GD, which you already enabled
+    $oldImage = $product->image;
+    $newImage = null;
 
-                            $thumb = $manager->read($file)->cover(
-                                (int) config('app.prod_image_thumb_w', 300),
-                                (int) config('app.prod_image_thumb_h', 300)
-                            );
+    try {
+        if ($request->hasFile('image')) {
+            $file     = $request->file('image');
+            $filename = $file->hashName();
 
-                            Storage::disk('public')->put(
-                                'products/thumbs/' . $filename,
-                                (string) $thumb->toJpeg(80)
-                            );
+            $file->storeAs('products', $filename, 'public');
 
-                            $imageName = $filename;
-                            if($prodImage){
-                                Storage::disk('public')->delete([
-                                    'products/' . $prodImage,
-                                    'products/thumbs/' .$prodImage,
-                                ]);
-                            }
-                            
-                        }
+            $manager = new ImageManager(new Driver());
+            $thumb = $manager->read($file)->cover(
+                (int) config('app.prod_image_thumb_w', 300),
+                (int) config('app.prod_image_thumb_h', 300)
+            );
 
-            Product::where('randomid',$slug)->update([
-                'name'              => $validated['name'],
-                'gst'               => $validated['gst'],
-                // 'category_id'       => $validated['category_id'],
-                // 'brand_id'          => $validated['brand_id'],
-                // 'gender_id'         => $validated['gender_id'],
-                // 'product_for'       => $validated['product_for'],
-                'short_description' => $validated['short_description'] ?? null,
-                'long_description'  => $validated['long_description'] ?? null,
-                'related_product_hash_tag'  => $validated['related_product_hash_tag'] ?? null,
-                'is_featured'       => isset($validated['is_featured']) ? '1' : '0',
-                'is_promotional'    => isset($validated['is_promotional']) ? '1' : '0',
-                'status'            => isset($validated['status']) ? '0' : '1',
-                'image'             => $imageName,
+            Storage::disk('public')->put(
+                'products/thumbs/' . $filename,
+                (string) $thumb->toJpeg(80)
+            );
+
+            $newImage = $filename;
+        }
+
+        DB::transaction(function () use ($product, $validated, $newImage, $oldImage) {
+            $product->update([
+                'name'                     => $validated['name'],
+                'gst'                      => $validated['gst'],
+                'short_description'        => $validated['short_description'] ?? null,
+                'long_description'         => $validated['long_description'] ?? null,
+                'related_product_hash_tag' => $validated['related_product_hash_tag'] ?? null,
+                'is_featured'              => isset($validated['is_featured']) ? '1' : '0',
+                'is_promotional'           => isset($validated['is_promotional']) ? '1' : '0',
+                'status'                   => isset($validated['status']) ? '0' : '1',
+                'image'                    => $newImage ?? $oldImage,
             ]);
 
-            session()->flash('response', 'success');
-            return redirect()->back()
-                ->with('message', 'Basic information of the product updated successfully.')
-                ->with('next_step', 2);
-                        
-                    } catch (\Throwable $th) {
+            if ((float) $validated['gst'] !== (float) $validated['existing_gst']) {
+                $newGst = (float) $validated['gst'];
 
-                    // remove image if any error comes
+                $product->productPrices()->update([
+                    'selling_price' => DB::raw(
+                        "ROUND((mrp_price * (100 - COALESCE(discount_percentage, 0)) / 100) + (mrp_price * {$newGst} / 100), 2)"
+                    ),
+                ]);
+            }
+        });
 
-                        if ($imageName) {
-                            // Storage::disk('public')->delete([
-                            //     'products/' . $imageName,
-                            //     'products/thumbs/' . $imageName,
-                            // ]);
-                        }
-                        session()->flash('response','danger');
-                        return redirect()->back()
-                            ->withInput()
-                            ->with('message', $th->getMessage())
-                            ->with('next_step', 2);
-                    }    
+        // Delete old image only AFTER the database transaction succeeds
+        if ($newImage && $oldImage) {
+            Storage::disk('public')->delete([
+                'products/' . $oldImage,
+                'products/thumbs/' . $oldImage,
+            ]);
+        }
 
+        session()->flash('response', 'success');
+        return redirect()->back()
+            ->with('message', 'Basic information of the product updated successfully.')
+            ->with('next_step', 2);
+
+    } catch (\Throwable $th) {
+        // Only delete the newly uploaded file if the DB update failed
+        if ($newImage) {
+            Storage::disk('public')->delete([
+                'products/' . $newImage,
+                'products/thumbs/' . $newImage,
+            ]);
+        }
+
+        session()->flash('response', 'danger');
+        return redirect()->back()
+            ->withInput()
+            ->with('message', $th->getMessage())
+            ->with('next_step', 2);
     }
+}
+
 
     public function editProduct(string $slug){
         Gate::authorize('update', Product::class);
@@ -395,40 +403,63 @@ class ProductController extends Controller
                 ->get()
                 ->keyBy(fn ($p) => $p->color_id . '_' . $p->brand_size_id);
 
-            foreach ($rows as $key => $r) {
-                $row = $existing->get($key);
+                $today = now()->toDateString();
 
-                $values = [
-                    'buying_price'        => $r['buying_price'],
-                    'sku'                 => $r['sku'],
-                    'mrp_price'           => $r['mrp_price'],
-                    'discount_percentage' => $r['discount_percentage'],
-                    'selling_price'       => $r['selling_price'],
-                    'status'              => $r['status'],
-                ];
+                foreach ($rows as $key => $r) {
+                    $row = $existing->get($key);
 
-                if ($row) {
-                    $delta  = $r['entered'] - $r['original'];   // 7 - 10 = -3
-                    $newQty = $row->quantity + $delta;          // 9 + (-3) = 6, read after the lock
+                    $values = [
+                        'buying_price'        => $r['buying_price'],
+                        'sku'                 => $r['sku'],
+                        'mrp_price'           => $r['mrp_price'],
+                        'discount_percentage' => $r['discount_percentage'],
+                        'selling_price'       => $r['selling_price'],
+                        'status'              => $r['status'],
+                    ];
 
-                    if ($newQty < 0) {
-                        throw ValidationException::withMessages([
-                            "data.$key.quantity" => "Stock changed while you were editing. "
-                                . "Current stock is {$row->quantity}, so a change of {$delta} is not possible.",
+                    if ($row) {
+                        $delta  = (int) $r['entered'] - (int) $r['original']; // e.g. 7 - 10 = -3
+                        $newQty = $row->quantity + $delta;
+
+                        // 1. Validate BEFORE writing anything to the database
+                        if ($newQty < 0) {
+                            throw ValidationException::withMessages([
+                                "data.$key.quantity" => "Stock changed while you were editing. "
+                                    . "Current stock is {$row->quantity}, so a change of {$delta} is not possible.",
+                            ]);
+                        }
+
+                        $row->update($values + ['quantity' => $newQty]);
+
+                        // 2. Only log a StockMovement when quantity actually changed ($delta !== 0)
+                        if ($delta !== 0) {
+                            StockMovement::create([
+                                'product_price_id' => $row->id,
+                                'type'             => $delta > 0 ? 'added' : 'damaged',
+                                'movement_date'    => $today,
+                                'quantity'         => abs($delta),
+                            ]);
+                        }
+                    } else {
+                        // 3. Capture the newly created ProductPrice model to get its real ID
+                        $created = ProductPrice::create($values + [
+                            'product_id'    => $r['product_id'],
+                            'color_id'      => $r['color_id'],
+                            'brand_size_id' => $r['brand_size_id'],
+                            'quantity'      => (int) $r['entered'],
                         ]);
-                    }
 
-                    $row->update($values + ['quantity' => $newQty]);
-                } else {
-                    // new combination: the entered quantity is the opening stock
-                    ProductPrice::create($values + [
-                        'product_id'    => $r['product_id'],
-                        'color_id'      => $r['color_id'],
-                        'brand_size_id' => $r['brand_size_id'],
-                        'quantity'      => $r['entered'],
-                    ]);
+                        // 4. Log initial stock as 'added' (if > 0) so today's opening stock calculates as 0
+                        if ((int) $r['entered'] > 0) {
+                            StockMovement::create([
+                                'product_price_id' => $created->id,
+                                'type'             => 'added',
+                                'movement_date'    => $today,
+                                'quantity'         => (int) $r['entered'],
+                            ]);
+                        }
+                    }
                 }
-            }
 
             // rows the admin removed from the page
             collect(array_diff_key($existing->all(), $rows))->each->delete();

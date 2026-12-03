@@ -13,7 +13,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['first_name','last_name', 'randomid', 'gender', 'email', 'password','status'])]
+#[Fillable(['first_name','last_name', 'randomid', 'gender_id', 'email', 'password','status'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -46,6 +46,7 @@ class User extends Authenticatable
     public function customerAddresses(){
         return $this->hasMany(CustomerAddress::class);
     }
+    
     public function customerDetail(){
         return $this->hasOne(CustomerDetail::class);
     }

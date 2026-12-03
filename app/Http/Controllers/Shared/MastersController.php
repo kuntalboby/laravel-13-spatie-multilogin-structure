@@ -138,7 +138,7 @@ class MastersController extends Controller
         //
          Gate::authorize('product_sizes.add');
             $request->validate([
-                'name' => ['required', 'unique:sizes', 'max:100'],
+                'name' => ['required', 'max:100'],
                 'target_age' => ['required', 'in:"A","K"'],
                 'size_for' => ['required', 'in:"T","B","S"'],
             ]);
@@ -149,7 +149,6 @@ class MastersController extends Controller
                                 'name'        => $request->name,
                                 'target_age'        => $request->target_age,
                                 'size_for'        => $request->size_for,
-                                'slug'        => strtolower($request->name),
                                 'user_id'      => Auth::id(),
                                 'status'      => $request->has('status') ? '0' : '1',
                             ]);
@@ -627,10 +626,10 @@ protected function processBrandSizesExcel(string $filePath, Brand $brand): void
             $value = str_replace(' ', '', trim((string) ($data[$label] ?? '')));
             if ($value === '') continue;
 
-            if (!preg_match('/^\d+(\.\d+)?\|\d+(\.\d+)?$/', $value)) {
-                $errors[] = "Row $line: $label must look like 27|44.";
-                continue;
-            }
+            if (!preg_match('/^\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?\|\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?$/', $value)) {
+                    $errors[] = "Row $line: $label must look like 27|44, 27|44-56, or 34-36|86-91.5.";
+                    continue;
+                }
             $chart[$key] = $value;
         }
 

@@ -89,16 +89,15 @@
     <script src="{{asset('adminassets/dist/js/demo.js') }}"></script>
 
     @php 
-        $validationIncludes = ['edit', 'create'];
+        // echo 'help '. request()->route()->getActionMethod();
+            $validationIncludes = ['edit', 'create','addresses'];
     @endphp
     @if(request()->route() && in_array(request()->route()->getActionMethod(), $validationIncludes))
 
             <script src="{{asset('adminassets/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
-            <script src=".{{asset('adminassets/plugins/jquery-validation/additional-methods.min.js') }}"></script>
+            <script src="{{asset('adminassets/plugins/jquery-validation/additional-methods.min.js') }}"></script>
             <script src="{{asset('adminassets/dist/js/validation.js') }}"></script>
     @endif
-
-    
     <!-- AdminLTE dashboard demo (This is only for demo purposes) -->
     <script src="{{asset('adminassets/dist/js/pages/dashboard.js') }}"></script>
     @stack('scripts')

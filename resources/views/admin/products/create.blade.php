@@ -145,6 +145,8 @@ $params['title'] = 'Add Product';
                                                             <div class="col-md-3">
                                                                 <div class="form-group">
                                                                     <label for="sku">GST (If any)</label>
+                                                                    <input type="hidden" id="existing_gst" class="form-control" name="existing_gst"
+                                                                        value="{{ old('existing_gst', 0) }}" />
                                                                     <input type="number" id="gst" class="form-control" name="gst"
                                                                         value="{{ old('gst') }}" placeholder="gst " />
                                                                 </div>

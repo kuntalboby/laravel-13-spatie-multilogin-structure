@@ -45,7 +45,15 @@ class Order extends Model
         return $this->belongsTo(StatusMaster::class);
    }
 
-
+     public function orderStatusChanges(){
+        return $this->hasMany(OrderStatusChange::class);
+    }
+    public function customerAddress(){
+        return $this->belongsTo(CustomerAddress::class);
+    }
+    public function customerOrderAddress(){
+          return $this->belongsTo(CustomerOrderAddress::class);
+    }
    
 
 }

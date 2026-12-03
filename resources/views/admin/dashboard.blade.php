@@ -69,14 +69,14 @@ $params['title'] = 'Welcome ' . auth()->user()->first_name . ' ' . auth()->user(
                     </div>
                     <div class="col-lg-12 col-12">
                                                 
-                        @role('admin')
+                        {{-- @role('admin')
                         <a href="{{ route('admin.managers.index') }}">Manage Managers</a>
                         @endrole
                         
                         @hasanyrole('admin|manager')
                        
                         <a href="{{ route('admin.orders.index') }}">Orders</a>
-                        @endhasanyrole
+                        @endhasanyrole --}}
 
                     </div>
                     <!-- ./col -->
