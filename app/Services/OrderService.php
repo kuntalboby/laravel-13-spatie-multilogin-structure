@@ -6,6 +6,7 @@ use App\Models\CustomerOrderAddress;
 use App\Models\Order;
 use App\Models\OrderPaymentRecord;
 use App\Models\ProductPrice;
+use App\Models\ReturnOrExchange;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -231,8 +232,8 @@ class OrderService
                 'status_master_id' => $params->changed_master_status_id,
             ]);
 
-            // 4. Restore product stock if Cancelled (4) or Returned (5)
-            if (in_array((int) $params->changed_master_status_id, [4, 5], true)) {
+            // 4. Restore product stock if Cancelled (4) or partially Returned (5)
+            if (in_array((int) $params->changed_master_status_id, [4, 6], true)) {
                 foreach ($order->orderDetails as $value) {
                     ProductPrice::where('sku', $value->product_sku)
                         ->lockForUpdate()
@@ -260,6 +261,158 @@ class OrderService
                 'msg'    => 'Status has been updated',
             ], 200);
         });
+    }
+
+    public function returnManagement(array $validatedItems){
+        $invoice = $validatedItems['order_invoice_number'];
+        $actionType = $validatedItems['action_type'];
+        $items = $validatedItems['new_quantity'];
+        $order_slug = $validatedItems['order_slug'];
+        $comment = $validatedItems['status_comment'];
+         $whereOrderDetailsId = array_keys($items);
+        /** @var \App\Models\Order|null $order */
+            $order = Order::where('invoice_number', $invoice)
+                ->where('randomid', $order_slug)
+                ->with(['statusMaster:id,meaning','orderDetails' => function ($q) use ($whereOrderDetailsId) {
+                    $q->select('id', 'order_id', 'product_price_id', 'quantity', 'selling_price', 'total')
+                    ->whereIn('id', $whereOrderDetailsId);
+                }])
+                ->lockForUpdate()
+                ->first();
+
+        $currentStatusName = $order->statusMaster->meaning;
+        // return $validatedItems;
+        if($actionType == 'PR'){ //partial returned
+            
+
+        try {
+            DB::beginTransaction();
+
+
+                $orderAmount = $order ? (float) $order->total_amount : 0;
+                $actionTakenBy = Auth::id();
+
+                if ($order && $order->orderDetails->isNotEmpty()) {
+                    foreach ($order->orderDetails as $orderDetail) {
+                        $returnQty = (int) ($items[$orderDetail->id] ?? 0);
+
+                        if ($returnQty > 0) {
+                            $currentQty = (int) $orderDetail->quantity;
+                            $selling_price = (float) $orderDetail->selling_price;
+                            $product_price_id = $orderDetail->product_price_id;
+
+                            if ($returnQty >= $currentQty) {
+                                $deductQuantity = $currentQty;
+                                $newQuantity = 0;
+                            } else {
+                                $deductQuantity = $returnQty;
+                                $newQuantity = $currentQty - $returnQty;
+                            }
+
+                            $remainingTotal = $newQuantity * $selling_price;
+                            $refundedAmount = $deductQuantity * $selling_price;
+                            $orderAmount = max(0, $orderAmount - $refundedAmount);
+
+                            $orderDetail->update([
+                                'quantity' => $newQuantity,
+                                'total'    => $remainingTotal,
+                            ]);
+
+                            ReturnOrExchange::create([
+                                'order_detail_id'   => $orderDetail->id,
+                                'action_takenby_id' => $actionTakenBy,
+                                'action_type'       => 'R',
+                                'returned_quantity' => $deductQuantity,
+                                'selling_price'     => $selling_price,
+                            ]);
+
+                            if ($product_price_id) {
+                                ProductPrice::where('id', $product_price_id)
+                                    ->lockForUpdate()
+                                    ->increment('quantity', $deductQuantity);
+                            }
+                        }
+                        //order status change tracker
+                    }
+
+                    $hasRemainingItems = $order->orderDetails()->where('quantity', '>', 0)->exists();
+
+                    if (!$hasRemainingItems) {
+                        $statusTypeId = 4; // returned
+                        $orderAmount = 0;
+                    } else {
+                        $statusTypeId = 6; // partially returned
+                    }
+
+                    $order->update([
+                        'status_master_id' => $statusTypeId,
+                        'total_amount'     => $orderAmount,
+                    ]);
+
+                    $order->orderStatusChanges()->create([
+                        'updated_by'    => Auth::id(),
+                        'changed_to_id' => $statusTypeId,
+                        'comment'       => $comment ?? null,
+                    ]);
+
+                    $dataPass = [
+                        'user_id'=>Auth::id(),
+                        'action_type'=>'ODR-STATUS-UPDATE',
+                        'message'=>'Status changed from '.$currentStatusName.' to '. $statusTypeId ? 'Returned' : 'Partially Returned'
+                    ];
+                    $this->activityLoggerService->insertLogg($dataPass);
+                }
+
+                DB::commit();
+                $response = ['status' => true, 'response' => 'success','msg'=>'Order has been partially cancelled'];
+                return $response;
+            } catch (\Throwable $e) {
+                DB::rollBack();
+                 $response = ['status' => false, 'response' => 'danger','msg'=>$e->getMessage()];
+                 return $response;
+            }
+                // return $order;
+        }elseif($actionType == 'C'){ // Cancel 
+            try {
+                DB::beginTransaction();
+                
+                if ($order && $order->orderDetails->isNotEmpty()) {
+                    foreach ($order->orderDetails as $value) {
+                        ProductPrice::where('id', $value->product_price_id)
+                                    ->lockForUpdate()
+                                    ->increment('quantity', $value->quantity);
+                    }
+                    $order->update([
+                            'status_master_id' => 5, //cancelled
+                    ]);
+
+                    $order->orderStatusChanges()->create([
+                        'updated_by'    => Auth::id(),
+                        'changed_to_id' => 5,
+                        'comment'       => $comment ?? null,
+                    ]);
+
+                     $dataPass = [
+                        'user_id'=>Auth::id(),
+                        'action_type'=>'ODR-STATUS-UPDATE',
+                        'message'=>'Status changed from '.$currentStatusName.' to Cancelled'
+                    ];
+                    $this->activityLoggerService->insertLogg($dataPass);
+                       
+                }
+                DB::commit();
+
+                 $response = ['status' => true, 'response' => 'success','msg'=>'Order has been cancelled'];
+                 return $response;
+
+            } catch (\Throwable $e) {
+                DB::rollBack();
+                 $response = ['status' => false, 'response' => 'danger','msg'=>$e->getMessage()];
+                 return $response;
+            }
+                 
+        }
+//  return $order;
     }
 
 }

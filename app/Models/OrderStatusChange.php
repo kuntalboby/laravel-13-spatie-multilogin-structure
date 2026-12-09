@@ -13,9 +13,9 @@ class OrderStatusChange extends Model
         return $this->belongsTo(Order::class);
     }
     public function user(){
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class,'updated_by');
     }
     public function statusMaster(){
-        return $this->belongsTo(StatusMaster::class);
+        return $this->belongsTo(StatusMaster::class,'changed_to_id');
     }
 }

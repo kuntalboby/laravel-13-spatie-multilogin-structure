@@ -72,6 +72,7 @@ $params['title'] = 'Create Size';
                                                     <option value="T">Top Wear</option>
                                                     <option value="B">Bottom Wear</option>
                                                     <option value="S">Shoes</option>
+                                                    <option value="F">Free Size</option>
                                         
                                                 </select>
                                             </div>

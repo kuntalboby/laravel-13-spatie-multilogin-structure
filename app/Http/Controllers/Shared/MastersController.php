@@ -140,7 +140,7 @@ class MastersController extends Controller
             $request->validate([
                 'name' => ['required', 'max:100'],
                 'target_age' => ['required', 'in:"A","K"'],
-                'size_for' => ['required', 'in:"T","B","S"'],
+                'size_for' => ['required', 'in:"T","B","S","F"'],
             ]);
             try {
 
@@ -173,7 +173,7 @@ class MastersController extends Controller
              $request->validate([
                     'name' => ['required', 'max:20', Rule::unique('sizes')->ignore($size->id)],
                     'target_age' => ['required', 'in:"A","K"'],
-                    'size_for' => ['required', 'in:"T","B","S"'],
+                    'size_for' => ['required', 'in:"T","B","S","F"'],
                 ]);
              try {
             
@@ -425,6 +425,9 @@ class MastersController extends Controller
         ->with(['brandSizes.category:id,randomid,name', 'brandSizes.gender:id,name'])
         ->where('randomid', $slug)->firstOrFail();
 
+
+        // return $brand;
+
          $listOfSizes = $brand->brandSizes->groupBy('category.name');
         // Gate::authorize('product_brands.edit'); // policy already defined in BrandPolicy check if want to make user basis checcking
         //  Gate::authorize('edit',$brand);
@@ -464,6 +467,9 @@ private const CHART_MAP = [
     'S' => [
         'Length(inches|centimeters)' => 'length',
     ],
+    'F' => [
+        'Free(inches|centimeters)' => 'length',
+    ]
 ];
 /* ------------------------------------------------------------------ */
 /*  EXPORT                                                            */
@@ -475,7 +481,7 @@ public function storeBrandSizeCsvExport(Request $request)
         'target_age'   => 'required|in:A,K',
         'category_id'  => 'required',
         'gender_id'    => 'required',
-        'product_type' => 'required|in:T,B,S',
+        'product_type' => 'required|in:T,B,S,F',
     ]);
 
     $type = $request->product_type;

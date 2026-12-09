@@ -56,7 +56,7 @@ $params['title'] = 'Sizes of ' . $brand->name;
                                                <tr>
                                                 <th>{{ $ks+1 }}</th>
                                                 <th>{{ $sizes->size }}</th>
-                                                <th>{{ ($sizes->product_type =='T' ? 'Topwear' : ($sizes->product_type == 'B' ? 'Bottomwear': 'Shoes'))  }}</th>
+                                                <th>{{ ($sizes->product_type =='T' ? 'Topwear' : ($sizes->product_type == 'B' ? 'Bottomwear': ($sizes->product_type == 'F' ? 'Free Size' : 'Shoes')))  }}</th>
                                                 <th>{{ $sizes->size_of == 'K' ? 'Kids' : 'Adult' }}</th>
                                                </tr>
                                         @endforeach

@@ -99,7 +99,6 @@
             <script src="{{asset('adminassets/dist/js/validation.js') }}"></script>
     @endif
     <!-- AdminLTE dashboard demo (This is only for demo purposes) -->
-    <script src="{{asset('adminassets/dist/js/pages/dashboard.js') }}"></script>
     @stack('scripts')
     <script src="{{asset('adminassets/dist/js/custom.js') }}"></script>
 

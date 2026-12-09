@@ -46,7 +46,7 @@ class Order extends Model
    }
 
      public function orderStatusChanges(){
-        return $this->hasMany(OrderStatusChange::class);
+        return $this->hasMany(OrderStatusChange::class)->orderByDesc('id');
     }
     public function customerAddress(){
         return $this->belongsTo(CustomerAddress::class);

@@ -36,7 +36,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('logout', [LogoutController::class, 'logout'])->name('logout');
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
         // Route::resource('products', ProductController::class);
-        Route::resource('orders', OrderController::class);
+        // Route::resource('orders', OrderController::class);
         Route::resource('managers', ManagerController::class);
 
         // Route::get('products', [ProductController::class, 'index'])
@@ -152,8 +152,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     
     Route::post('orders/{orderNumber}/download-invoice', [OrderController::class, 'downloadInvoice'])
     ->name('orders.download-invoice');
-    // Route::get('orders/order-invoice', [OrderController::class, 'orderStatusChnage'])->name('orders.order-view');
 
+    Route::put('orders/order-return', [OrderController::class, 'orderReturn'])->name('order.order-return');
 
     //Reports & Statistics
     Route::get('report', [ReportsController::class, 'index'])->name('report.index');

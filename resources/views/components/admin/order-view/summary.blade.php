@@ -1,4 +1,4 @@
-@props(['orderSummary'])
+@props(['orderSummary', 'statusMasters'])
 <div class="tab-pane fade show active" id="tab-summary" role="tabpanel">
 
     <div class="row">
@@ -51,7 +51,7 @@
                     
                     <tr>
                         <th>Status</th>
-                        <td><span class="badge badge-info p-2">
+                        <td><span class="badge p-2" style="background: {{ $orderSummary->statusMaster->color }}">
                         {{ $orderSummary->statusMaster->meaning }}
                         </span></td>
                     </tr>
@@ -59,10 +59,15 @@
                         <th>Placed By</th>
                         <td>
                             @if ($orderSummary->invendotryUser->id === Auth::id())
-                                Self
-                            @else
-                                {{  $orderSummary->invendotryUser->first_name. ' '. $orderSummary->invendotryUser->last_name }}
-                            @endif
+                                <span class="badge badge-success">
+                                  You
+                                </span>
+                                @else
+                                 <span class="badge" style="background: #e011e7">
+                                    {{  $orderSummary->invendotryUser->first_name . ' ' . $orderSummary->invendotryUser->last_name }}
+                                 </span>
+
+                                @endif
                         </td>
                     </tr>
                     {{-- <tr>
@@ -73,15 +78,132 @@
             </table>
         </div>
 
-        {{-- <div class="col-md-6">
+        <div class="col-md-6">
             <div class="callout callout-info">
-                <h5><i class="fas fa-comment-dots mr-1"></i> Order Comment</h5>
-                <p class="mb-0">Please deliver between 10 AM and 6 PM.</p>
+                <h5>Update Order Status</h5>
+                <div class="form-group mb-2">
+                    <label for="order_update_comment" class="small font-weight-bold mb-1">Comment </label>
+                    <textarea name="comment" id="order_update_comment" rows="3" class="form-control"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-9 mb-2">
+                        {{-- <label for="ship_email" class="small font-weight-bold mb-1">Email </label> --}}
+                        <select 
+                            class="form-control form-control-sm" 
+                            id="master_status_id"
+                            name="master_status_id"
+                            data-current-status-id="{{ $orderSummary->status_master_id }}"
+                            required >
+                            @foreach ($statusMasters as $statusMaster)
+                                <option value="{{ $statusMaster->id }}"
+                                    @if ($statusMaster->id == $orderSummary->status_master_id)
+                                    selected="selected"
+                                    @endif
+                                    >
+                                        {{ $statusMaster->meaning }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-group col-3 mb-2" id="actionBody">
+                        <button type="button" class="btn btn-success" 
+                        data-invoice="{{ $orderSummary->invoice_number }}"
+                        id="updateOrderStatus">Update Status</button>                        
+                    </div>
+                </div>
             </div>
-            <div class="callout callout-success">
-                <h5><i class="fas fa-tags mr-1"></i> Coupon Applied</h5>
-                <p class="mb-0"><strong>WELCOME100</strong> — saved ₹ 100.00</p>
-            </div>
-        </div> --}}
+            
+        </div>
     </div>
+    @push('scripts')
+        <script>
+            $(document).on('click', '#updateOrderStatus', function () {
+                //  $('#actionBody').after('');
+                const currentStatusId = $('#master_status_id').data('current-status-id');
+                const getChangedStatus = $('#master_status_id').val();
+
+                // console.log(currentStatusId , getChangedStatus); return false;
+             if(confirm('Are you sure you want to update status ?')) {
+
+                if(parseInt(currentStatusId) === parseInt(getChangedStatus)){
+                     $('#actionBody').after(
+                        `<div class="form-group col-12 mb-2">
+                            <p class="badge badge-warning">This is the current status.</p>  
+                         </div>`
+                    );
+                }else{
+
+                $(this).prop('disabled',true);
+                const getChangedStatus = $('#master_status_id').val();
+                const statusComment = $('#order_update_comment').val();
+                const invoice_number = $(this).data('invoice');
+
+                // console.log(getChangedStatus, statusComment , invoice_number);
+
+                const csrfToken = $('meta[name="csrf-token"]').attr('content');
+                const url = '/admin/orders/update-order-status';
+                $.ajax({
+                    url: url,
+                    headers: { 'X-XSRF-TOKEN': csrfToken },
+                    beforeSend: function (xhr) {
+                        xhr.setRequestHeader('X-CSRF-Token', csrfToken);
+                    },
+                    type: "POST",
+                    data: {
+                        changed_master_status_id: getChangedStatus, comment: statusComment,
+                        invoice_number: invoice_number
+                    },
+                    success: function (getData) {
+
+                        // console.log(getData);
+                        if (getData.status) {
+                            window.location.reload();
+                        } else {
+                            $('#actionBody').after(
+                                `<div class="form-group col-12  mb-2">
+                                    <p class="badge badge-danger">${getData.msg}</p>  
+                                 </div>`
+                            );
+                            $(this).prop('disabled', false);
+                        }
+                    },
+                    error: function (xhr) {
+                        let errors = xhr.responseJSON.errors;
+                        let errorList = '';
+                        $(this).prop('disabled', false);
+                        $.each(errors, function (field, messages) {
+                            errorList += `<li>${messages}</li>`;
+                        });
+                        if (xhr.status === 422) {
+                            $('#actionBody').after(
+                                `<div class="form-group col-12 mb-2">
+                                <p class="badge badge-danger">Something went wrong . ${errorList}</p>  
+                                </div>`
+                            );
+                        } else {
+
+                            $('#actionBody').after(
+                                `<div class="form-group col-12 mb-2">
+                                                      <p class="badge badge-danger">Something went wrong . ${errorList}</p>  
+                                                </div>`
+                            );
+                        }
+
+
+                    }
+
+
+
+                });
+
+                }
+            }else{
+                return false;
+            }
+                });
+
+
+        </script>
+
+    @endpush
 </div>

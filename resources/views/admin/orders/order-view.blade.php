@@ -1,7 +1,7 @@
-@section('title', 'Place Order')
+@section('title', 'Manage Order')
 <x-admin.inner>
     @php
-$params['title'] = 'Place Order';
+        $params['title'] = 'Manage Order';
     @endphp
     <x-admin.breadcrumb :params="$params" />
     <section class="content">
@@ -57,6 +57,16 @@ $params['title'] = 'Place Order';
                                         <i class="fas fa-rupee-sign mr-1"></i> Payment
                                     </a>
                                 </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="tab-return-link" data-toggle="pill" href="#tab-return" role="tab">
+                                        <i class="fas fa-undo mr-1"></i> Return / Partial Return / Cancel
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="tab-actions-link" data-toggle="pill" href="#tab-actions" role="tab">
+                                        <i class="fas fa-tasks mr-1"></i> Status Logs
+                                    </a>
+                                </li>
                             </ul>
                         </div>
                         
@@ -64,7 +74,7 @@ $params['title'] = 'Place Order';
                             <div class="tab-content" id="order-tabs-content">
                         
                                 <!-- ================= TAB 1 : ORDER SUMMARY ================= -->
-                                <x-admin.order-view.summary :orderSummary="$order" />
+                                <x-admin.order-view.summary :orderSummary="$order" :statusMasters="$statusMasters" />
                         
                                 <!-- ================= TAB 2 : ITEMS ================= -->
                                 <x-admin.order-view.items  :orderItems="$order" />
@@ -73,7 +83,14 @@ $params['title'] = 'Place Order';
                                 <x-admin.order-view.customer-address  :orderAddress="$order" />
                         
                                 <!-- ================= TAB 4 : PAYMENT ================= -->
+
                                <x-admin.order-view.payment  :orderPayment="$order" />
+                                <!-- ================= TAB 4 : Return ================= -->
+
+                               <x-admin.order-view.return :orderItems="$order" />
+                                <!-- ================= TAB 4 : Status Logs ================= -->
+
+                               <x-admin.order-view.actions  :orderPayment="$order" />
                         
                             </div>
                         </div>

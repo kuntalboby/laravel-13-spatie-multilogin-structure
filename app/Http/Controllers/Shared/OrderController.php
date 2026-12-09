@@ -55,6 +55,9 @@ public function index(Request $request){
                 'customer:id,first_name,last_name',
                 'statusMaster:id,name,meaning,color',
                 'customer.customerDetail:id,user_id,phone_number',
+                'orderStatusChanges:id,updated_by,changed_to_id,comment,created_at',
+                'orderStatusChanges.user:id,first_name,last_name',
+                'orderStatusChanges.statusMaster:id,meaning,color'
             ])
             ->select([
                 'orders.id',
@@ -138,26 +141,32 @@ public function index(Request $request){
                 if (!$m) return '<span class="badge badge-light">—</span>';
 
                 $color = $m->color ? $m->color : '#EDB226';
-                return '<span class="changeOrdStatus"
-                data-status-id="'.$m->id.'"
-                data-order-invoice="'.$o->invoice_number.'"
-                data-code="'.$color.'" style="cursor:pointer;padding:5px;border-radius:5px;background:' . $color . '">'.$m->meaning.'</span>';
-            })
+                 $notAllow = [4,5,6];
+                    if(in_array($o->status_master_id,$notAllow)) {
+                       return '<span style="cursor:pointer;padding:5px;border-radius:5px;background:' . $color . '">' . $m->meaning . '</span>';
+                    } else {
+                        return '<span class="changeOrdStatus"
+                        data-status-id="' . $m->id . '"
+                        data-order-invoice="' . $o->invoice_number . '"
+                        data-code="' . $color . '" style="cursor:pointer;padding:5px;border-radius:5px;background:' . $color . '">' . $m->meaning . '</span>';
+                    }
+              })
 
             ->addColumn('action', function ($o) {
                 $view =route('admin.order.order-view',$o->randomid);
                 // $invoice =route('admin.order.order-invoice',$o->randomid);
                     $invIno = "'".$o->invoice_number."'";
-                return '<a href="' . $view . '" title="View Order"><i class="fas fa-eye text-info"></i></a> 
-                        <a class="order_invoice invoice_'.$o->randomid.'"
+                   
+                        return '<a href="' . $view . '" title="View Order"><i class="fas fa-eye text-info"></i></a> 
+                        <a class="order_invoice invoice_' . $o->randomid . '"
                          href="javascript:void(0);" 
-                         onclick="downloadInvoice('.$invIno.')"
-                         data-id="'.$o->randomid.'"
-                         id="order_invoice_'.$o->randomid.'"
+                         onclick="downloadInvoice(' . $invIno . ')"
+                         data-id="' . $o->randomid . '"
+                         id="order_invoice_' . $o->randomid . '"
                          title="View Invoice">
                             <i class="fas fa-solid fa-file-invoice text-warning ml-2"></i>
-                        </a>
-                ';
+                        </a> ';
+                    
             })
 
             ->rawColumns(['status_badge', 'action'])
@@ -440,9 +449,35 @@ public function index(Request $request){
                 ]
             )
             ->firstOrFail();
-
+        $statusMasters = StatusMaster::select('id','meaning')->whereNot('name','DFT')->get();
         // return $order;
-        return view('admin.orders.order-view',compact('order'));
+       return view('admin.orders.order-view',compact('order','statusMasters'));
+    }
+
+    public function orderReturn(OrderService $orderService , Request $request ){
+       try {
+        $validate =  $request->validate([
+                'action_type' => ['required','in:"PR","C"'],
+                'order_slug'=>['required','exists:orders,randomid'],
+                'status_comment' => ['nullable','max:800'],
+                'order_invoice_number'=>['required','exists:orders,invoice_number'],
+                'new_quantity.*' => ['required'],
+            ]);
+            $response = $orderService->returnManagement($validate);
+            
+            // return $response;
+            session()->flash('response', $response['response']);
+            return redirect()->back()->with('message', $response['msg']);
+            
+
+             
+
+       } catch (ValidationException $th) {
+                session()->flash('response', 'danger');
+                 return redirect()->back()->with('message', $th->getMessage());
+       }
+
+
     }
 
 }

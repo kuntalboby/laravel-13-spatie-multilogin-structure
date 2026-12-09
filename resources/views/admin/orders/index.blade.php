@@ -179,7 +179,7 @@ $shortCutOptions = ['S', 'D', 'R', 'C'];
                                         }else{
                                             $('#actionBody').before(
                                                 `<div class="col-md-12">
-                                                  <p class="text tex-danger">${getData.msg}</p>  
+                                                  <p class="text text-danger">${getData.msg}</p>  
                                                  </div>`
                                             );
                                         }
@@ -193,14 +193,14 @@ $shortCutOptions = ['S', 'D', 'R', 'C'];
                                      if (xhr.status === 422) {
                                         $('#actionBody').before(
                                              `<div class="col-md-12">
-                                                  <p class="text tex-danger">Something went wrong . ${errorList}</p>  
+                                                  <p class="text text-danger">Something went wrong . ${errorList}</p>  
                                                  </div>`
                                          );
                                      } else {
 
                                         $('#actionBody').before(
                                              `<div class="col-md-12">
-                                                  <p class="text tex-danger">Something went wrong . ${errorList}</p>  
+                                                  <p class="text text-danger">Something went wrong . ${errorList}</p>  
                                             </div>`
                                          );
                                      }

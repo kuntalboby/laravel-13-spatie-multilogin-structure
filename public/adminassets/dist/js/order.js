@@ -694,7 +694,7 @@ function orderAction(param) {
                     // console.log(getData);
 
                     if (getData.status) {
-                        window.location.href = "/admin/orders";
+                        window.location.href = "/admin/orders/index";
                     } else {
                         let errorList = `< li > ${getData.msg}</ > `;
                         $('#orderErrors').html(errorList);

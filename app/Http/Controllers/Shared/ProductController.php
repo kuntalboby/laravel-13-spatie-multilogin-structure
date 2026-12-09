@@ -330,9 +330,9 @@ class ProductController extends Controller
         $allSizes = BrandSize::where([
             'brand_id' => $product->brand_id,
             'category_id' => $product->category_id,
-            'gender_id' => $product->gender_id,
+            // 'gender_id' => $product->gender_id,
             'size_of'=>$product->product_for
-        ])->orderBy('id')->select(['product_type','size','size_chart','id'])->get();            
+        ])->whereIn('gender_id',[$product->gender_id,3])->orderBy('id')->select(['product_type','size','size_chart','id'])->get();            
                     //  return $allSizes;
 
         $productColors = $product->productPrices

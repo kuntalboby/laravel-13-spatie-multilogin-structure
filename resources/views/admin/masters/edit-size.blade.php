@@ -54,15 +54,16 @@ $params['title'] = 'Size' . $size->name;
                                         </div>
                                     </div>
                                     @php
-$target_age = [
-    'A' => 'Adult',
-    'K' => 'Kids',
-];
-$size_for = [
-    'T' => 'Topwear',
-    'B' => 'Bottom',
-    'S' => 'Shoes',
-];
+                                        $target_age = [
+                                            'A' => 'Adult',
+                                            'K' => 'Kids',
+                                        ];
+                                        $size_for = [
+                                            'T' => 'Topwear',
+                                            'B' => 'Bottom',
+                                            'S' => 'Shoes',
+                                            'F' => 'Free Size',
+                                        ];
                                      @endphp
                                     <div class="col-md-3">
                                         <div class="form-group">
