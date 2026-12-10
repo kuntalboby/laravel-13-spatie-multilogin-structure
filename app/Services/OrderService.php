@@ -5,11 +5,13 @@ namespace App\Services;
 use App\Models\CustomerOrderAddress;
 use App\Models\Order;
 use App\Models\OrderPaymentRecord;
+use App\Models\OrderStatusChange;
 use App\Models\ProductPrice;
 use App\Models\ReturnOrExchange;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class OrderService
@@ -413,6 +415,84 @@ class OrderService
                  
         }
 //  return $order;
+    }
+
+    public function checkItemsAvailability(string $oderSlug){
+        try {
+            DB::beginTransaction();
+            
+            $order = Order::where('randomid', $oderSlug)
+                ->where('status_master_id', 7) // draft mode
+                ->with('orderDetails:id,order_id,product_price_id,product_id,quantity,selling_price')
+                ->select('id', 'status_master_id') // Fixed: separate arguments for select()
+                ->lockForUpdate()
+                ->first();
+
+                // return $order;
+
+            if (!$order) {
+                DB::rollBack();
+                return [
+                    'status'   => false,
+                    'response' => 'danger',
+                    'msg'      => 'Invalid order!'
+                ];
+            }
+
+            foreach ($order->orderDetails as $item) {
+        // 2. Lock the specific ProductPrice row and verify ID, price, status, and stock
+                $productPrice = ProductPrice::where('id', $item->product_price_id)
+                    ->where('selling_price', (float) $item->selling_price)
+                    ->where('status', '0')
+                    ->where('quantity', '>=', (int) $item->quantity)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$productPrice) {
+                    DB::rollBack();
+                    return [
+                        'status'   => false,
+                        'response' => 'danger',
+                        'msg'      => 'Selling prices have changed, or there is insufficient quantity.'
+                    ];
+                }
+
+                // 3. Decrement
+                $productPrice->decrement('quantity', (int) $item->quantity);
+             }
+
+            // 4. Update order status
+           Order::where('id', $order->id)->update([
+                'status_master_id' => '1',
+            ]);
+
+            OrderStatusChange::create([
+                'order_id'   => $order->id,
+                'updated_by' => Auth::id(),
+                'changed_to_id' => '1',
+                'comment'    => 'Changed status from draft to pending',
+            ]);
+
+             DB::commit();
+
+                return [
+                    'status'   => true,
+                    'response' => 'success', // Fixed: changed from 'danger' to 'success'
+                    'msg'      => 'Order has been placed'
+                ];
+
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::error('Order-draft-to-confirm : '.$th);
+            // return $th;
+            return [
+                'status'   => false,
+                'response' => 'danger',
+                'msg'      => 'Something went wrong in the time of order fetching.'
+            ];
+        }
+
+         
     }
 
 }

@@ -21,7 +21,9 @@
                     <th>Size</th>
                     <th>Color</th>
                     <th class="text-right">Qty</th>
-                    <th class="text-right">Returned</th>
+                     @if (!in_array($orderItems->status_master_id, [4, 5, 6]))
+                     <th class="text-right">Returned</th>
+                     @endif
                 </tr>
             </thead>
             <tbody>
@@ -36,7 +38,8 @@
                         <td><span class="badge badge-secondary">{{$items->brand_size_name}}</span></td>
                         <td>{{$items->color_name}}</td>
                         <td class="text-right">{{(int) $items->quantity}}</td>
-                        <td class="text-right">
+                         @if (!in_array($orderItems->status_master_id, [4, 5, 6 , 7]))
+                         <td class="text-right">
                             <input type="number"
                                     name="new_quantity[{{ $items->id }}]"
                                     max="{{(int) $items->quantity}}"
@@ -48,6 +51,7 @@
 
                             />
                         </td>
+                        @endif
                     </tr>
                 @empty
                     <tr>
@@ -55,7 +59,7 @@
                     </tr>
                 @endforelse
             </tbody>
-                
+           @if (!in_array($orderItems->status_master_id, [4, 5, 6 , 7]))     
             <tfoot>
                 <tr class="bg-light">
                     <th colspan="8" class="text-right">
@@ -79,6 +83,7 @@
                     
                 </tr>
             </tfoot>
+            @endif
         </table>
         </form>
     </div>

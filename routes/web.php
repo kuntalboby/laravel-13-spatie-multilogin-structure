@@ -152,6 +152,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     
     Route::post('orders/{orderNumber}/download-invoice', [OrderController::class, 'downloadInvoice'])
     ->name('orders.download-invoice');
+    Route::post('orders/{orderSlug}/draft-to-confirm', [OrderController::class, 'draftToConfirm'])
+    ->name('orders.draft-to-confirm');
 
     Route::put('orders/order-return', [OrderController::class, 'orderReturn'])->name('order.order-return');
 

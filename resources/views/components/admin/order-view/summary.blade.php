@@ -77,7 +77,7 @@
                 </tbody>
             </table>
         </div>
-
+    @if (!in_array($orderSummary->status_master_id, [4, 5, 6, 7]))
         <div class="col-md-6">
             <div class="callout callout-info">
                 <h5>Update Order Status</h5>
@@ -85,6 +85,8 @@
                     <label for="order_update_comment" class="small font-weight-bold mb-1">Comment </label>
                     <textarea name="comment" id="order_update_comment" rows="3" class="form-control"></textarea>
                 </div>
+               
+                    
                 <div class="form-row">
                     <div class="form-group col-9 mb-2">
                         {{-- <label for="ship_email" class="small font-weight-bold mb-1">Email </label> --}}
@@ -112,8 +114,8 @@
                     </div>
                 </div>
             </div>
-            
         </div>
+        @endif
     </div>
     @push('scripts')
         <script>
@@ -184,8 +186,8 @@
 
                             $('#actionBody').after(
                                 `<div class="form-group col-12 mb-2">
-                                                      <p class="badge badge-danger">Something went wrong . ${errorList}</p>  
-                                                </div>`
+                                  <p class="badge badge-danger">Something went wrong . ${errorList}</p>  
+                                </div>`
                             );
                         }
 

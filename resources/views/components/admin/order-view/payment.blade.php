@@ -5,10 +5,14 @@
             <p class="lead">Amount Summary</p>
             <div class="table-responsive">
                 <table class="table">
-                    @php
-                                $sumOfItemsPrice = collect($orderPayment->orderDetails)->sum('selling_price');
-                                $gstAdded = $sumOfItemsPrice * $orderPayment->extra_gst / 100;
-                                $discountedAmount = $sumOfItemsPrice * $orderPayment->discount_percentage / 100;
+                    @php    
+                            $sumOfItemsPrice =0;
+                        foreach ($orderPayment->orderDetails as $key => $spCal) {
+                                         $sumOfItemsPrice += $spCal->selling_price * $spCal->quantity;
+                        }
+                            // $sumOfItemsPrice = collect($orderPayment->orderDetails)->sum('selling_price');
+                            $gstAdded = $sumOfItemsPrice * $orderPayment->extra_gst / 100;
+                            $discountedAmount = $sumOfItemsPrice * $orderPayment->discount_percentage / 100;
                     @endphp
                     <tbody>
                         <tr>

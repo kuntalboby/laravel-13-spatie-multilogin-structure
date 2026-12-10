@@ -449,7 +449,7 @@ public function index(Request $request){
                 ]
             )
             ->firstOrFail();
-        $statusMasters = StatusMaster::select('id','meaning')->whereNot('name','DFT')->get();
+        $statusMasters = StatusMaster::select('id','meaning')->whereNotIn('id',[6,7])->get();
         // return $order;
        return view('admin.orders.order-view',compact('order','statusMasters'));
     }
@@ -477,6 +477,32 @@ public function index(Request $request){
                  return redirect()->back()->with('message', $th->getMessage());
        }
 
+
+    }
+    public function draftToConfirm(OrderService $orderService,Request $request){
+        // return $request;
+        try {
+            $request->validate([
+                    'orderSlug' => ['required', 'exists:orders,randomid'],
+            ]);
+
+            $response = $orderService->checkItemsAvailability($request->orderSlug);
+        //  return $response;
+           return response()->json([
+                    'status' => $response['status'],
+                    'response' => $response['response'],
+                    'msg' => $response['msg']
+                ], 200);
+
+        } catch (ValidationException $th) {
+            // return $th;
+                 return response()->json([
+                    'status' => false,
+                    'response' => 'danger',
+                    'msg' => 'Invalid order!'
+                ], 200);
+        }
+            
 
     }
 

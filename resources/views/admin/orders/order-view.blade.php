@@ -1,7 +1,7 @@
 @section('title', 'Manage Order')
 <x-admin.inner>
     @php
-        $params['title'] = 'Manage Order';
+$params['title'] = 'Manage Order';
     @endphp
     <x-admin.breadcrumb :params="$params" />
     <section class="content">
@@ -100,9 +100,14 @@
                             <button type="button" onclick="window.print()" class="btn btn-secondary float-right ml-2">
                                 <i class="fas fa-print mr-1"></i> Print
                             </button>
+                            
                             <a href="javascript:void(0)" class="btn btn-primary float-right" 
                                 onclick="downloadInvoice('{{ $order->invoice_number }}')">
                                 <i class="fas fa-file-pdf mr-1"></i> Download Invoice
+                            </a>
+                            <a href="javascript:void(0)" class="btn btn-success float-right mr-1"
+                             onclick="confirmOrder('{{ $order->randomid }}')">
+                                <i class="fas fa-check-circle mr-1"></i> Confirm Order
                             </a>
                         </div>
 
@@ -118,64 +123,93 @@
     </section>
 
     @push('scripts')
-        <script src="{{asset('adminassets/dist/js/order.js') }}"></script>
-        <script>
-             function downloadInvoice(invoice_number) {
+                <script src="{{asset('adminassets/dist/js/order.js') }}"></script>
+                <script>
+                     function confirmOrder(orderSlug) {
+                            // alert(orderSlug);
+                            if(confirm('Are you want to place order?')){
+                                const csrfToken = $('meta[name="csrf-token"]').attr('content');
+                                const url = `/admin/orders/${orderSlug}/draft-to-confirm`;
+                                    $.ajax({
+                                        url: url,
+                                        headers: { 'X-XSRF-TOKEN': csrfToken },
+                                        beforeSend: function (xhr) {
+                                            xhr.setRequestHeader('X-CSRF-Token', csrfToken);
+                                        },
+                                        type: "POST",
+                                        data: { orderSlug },
+                                        success: function (getData) {
+                                            getData.status ? window.location.reload() : alert('failed to reload');
+                                        },
+                                        error: function (xhr) {
+                                            if (xhr.status === 422) {
+                                                let errors = xhr.responseJSON.errors;
+                                                let errorList = '';
+                                                alert(errors)
+                                            } else {
+                                                console.error('Unexpected error:', xhr.status);
+                                            }
+                                        }
+                                    });
 
-                    const csrfToken = $('meta[name="csrf-token"]').attr('content');
-                    const url = `/admin/orders/${invoice_number}/download-invoice`;
-
-                    $.ajax({
-                        url: url,
-                        headers: { 'X-XSRF-TOKEN': csrfToken },
-                        beforeSend: function (xhr) {
-                            xhr.setRequestHeader('X-CSRF-Token', csrfToken);
-                        },
-                        type: "POST",
-
-                        xhrFields: {
-                            responseType: 'blob'
-                        },
-                        success: function (blob, status, xhr) {
-                            // Trigger browser file download without reloading
-                            const downloadUrl = window.URL.createObjectURL(blob);
-                            const a = document.createElement('a');
-                            a.style.display = 'none';
-                            a.href = downloadUrl;
-                            a.download = `invoice-${invoice_number}.pdf`;
-
-                            document.body.appendChild(a);
-                            a.click();
-
-                            window.URL.revokeObjectURL(downloadUrl);
-                            a.remove();
-                        },
-                        error: function (xhr) {
-                            // Read JSON error message out of the Blob response
-                            if (xhr.response instanceof Blob) {
-                                const reader = new FileReader();
-                                reader.onload = function () {
-                                    try {
-                                        const getData = JSON.parse(reader.result);
-                                        $('#actionBody').before(
-                                            `<div class="col-md-12">
-                                    <p class="text text-danger">${getData.msg || 'Failed to generate invoice.'}</p>  
-                                </div>`
-                                        );
-                                    } catch (e) {
-                                        $('#actionBody').before(
-                                            `<div class="col-md-12">
-                                    <p class="text text-danger">Server error while generating invoice.</p>  
-                                </div>`
-                                        );
-                                    }
-                                };
-                                reader.readAsText(xhr.response);
+                                }
                             }
-                        }
-                    });
-                }
+                     function downloadInvoice(invoice_number) {
 
-        </script>
+                            const csrfToken = $('meta[name="csrf-token"]').attr('content');
+                            const url = `/admin/orders/${invoice_number}/download-invoice`;
+
+                            $.ajax({
+                                url: url,
+                                headers: { 'X-XSRF-TOKEN': csrfToken },
+                                beforeSend: function (xhr) {
+                                    xhr.setRequestHeader('X-CSRF-Token', csrfToken);
+                                },
+                                type: "POST",
+
+                                xhrFields: {
+                                    responseType: 'blob'
+                                },
+                                success: function (blob, status, xhr) {
+                                    // Trigger browser file download without reloading
+                                    const downloadUrl = window.URL.createObjectURL(blob);
+                                    const a = document.createElement('a');
+                                    a.style.display = 'none';
+                                    a.href = downloadUrl;
+                                    a.download = `invoice-${invoice_number}.pdf`;
+
+                                    document.body.appendChild(a);
+                                    a.click();
+
+                                    window.URL.revokeObjectURL(downloadUrl);
+                                    a.remove();
+                                },
+                                error: function (xhr) {
+                                    // Read JSON error message out of the Blob response
+                                    if (xhr.response instanceof Blob) {
+                                        const reader = new FileReader();
+                                        reader.onload = function () {
+                                            try {
+                                                const getData = JSON.parse(reader.result);
+                                                $('#actionBody').before(
+                                                    `<div class="col-md-12">
+                                            <p class="text text-danger">${getData.msg || 'Failed to generate invoice.'}</p>  
+                                        </div>`
+                                                );
+                                            } catch (e) {
+                                                $('#actionBody').before(
+                                                    `<div class="col-md-12">
+                                            <p class="text text-danger">Server error while generating invoice.</p>  
+                                        </div>`
+                                                );
+                                            }
+                                        };
+                                        reader.readAsText(xhr.response);
+                                    }
+                                }
+                            });
+                        }
+
+                </script>
     @endpush
 </x-admin.inner>
