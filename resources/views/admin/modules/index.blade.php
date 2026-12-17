@@ -25,7 +25,8 @@ $params['title'] = 'All Modules';
                                         <tr>
                                             <th style="width: 30px">#</th>
                                             <th>Name</th>
-                                            <th style="width: 50px">Action</th>
+                                            <th>Actions</th>
+                                            {{-- <th style="width: 50px">Action</th> --}}
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -36,6 +37,9 @@ $params['title'] = 'All Modules';
                                                     {{ ucfirst($module->name) }}
                                                 </td>
                                                 <td>
+                                                    {{ implode(',',$module->actions) }}
+                                                </td>
+                                                {{-- <td>
                                                     <div class="row">
                                                         <div class="col-md-4">
                                                             <a href="javascript:void(0);" class="btn mr-5" title="Edit"><i class="fa fa-pen text text-info"></i></a></div>
@@ -47,10 +51,9 @@ $params['title'] = 'All Modules';
                                                                 <button type="submit"
                                                                     class="btn text-white text-center"><i class="fa fa-trash text text-danger"></i></button>
                                                             </form>
-                                                            {{-- <a href="{{ route('admin.modules.destroy', $module) }}" title="Delete"><i class="fa fa-trash text text-danger"></i></a> --}}
                                                         </div>
                                                     </div>
-                                                </td>
+                                                </td> --}}
                                             </tr>
                                          @endforeach
                                     </tbody>

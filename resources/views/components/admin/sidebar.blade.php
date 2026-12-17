@@ -41,9 +41,9 @@
 ) menu-is-opening menu-open @endif">
                     <a href="javascript:void(0);" class="nav-link *:
                      @if(
-    request()->routeIs('admin.modules.*')
-    || request()->routeIs('admin.permissions.*')
-) active @endif ">
+                        request()->routeIs('admin.modules.*')
+                        || request()->routeIs('admin.permissions.*')
+                    ) active @endif ">
                         <i class="nav-icon fas fa-tachometer-alt"></i>
                         <p>
                             Site Control
@@ -187,18 +187,21 @@
                         </p>
                     </a>
                     <ul class="nav nav-treeview">
-                        <li class="nav-item">
-                            <a href="{{ route('admin.orders.index') }}"
-                                class="nav-link
-                                  @if (request()->routeIs('admin.orders.index')) active @endif">
-                                <i class="far fa-circle nav-icon"></i>
-                                <p>Order List</p>
-                            </a>
-                        </li>
+                        @can('view', App\Models\Order::class)
+                            <li class="nav-item">
+                                <a href="{{ route('admin.orders.index') }}"
+                                    class="nav-link
+                                    @if (request()->routeIs('admin.orders.index')) active @endif">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Order List</p>
+                                </a>
+                            </li>
+                        @endcan
                     </ul>
 
                     </li>
-
+                @endhasanyrole
+                @can('viewAny', App\Models\MasterStockTracker::class)
                 <li class="nav-item
                     @if (request()->routeIs('admin.reports.*')) 
                      menu-is-opening menu-open @endif">
@@ -228,7 +231,8 @@
                     </ul>
                 
                 </li>
-                @endhasanyrole
+                @endcan
+               
                 
             </ul>
         </nav>

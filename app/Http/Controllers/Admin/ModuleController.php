@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Module;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Permission;
 
 class ModuleController extends Controller
@@ -24,11 +26,15 @@ class ModuleController extends Controller
 
     public function store(Request $request)
     {
+
+    try {
+            // return $request;
         $data = $request->validate([
-            'name'    => ['required', 'string', 'max:50'],
+            'name'    => ['required','string', 'max:50'],
             'actions' => ['required', 'string'],
         ]);
 
+            DB::beginTransaction();
         $slug = Str::slug($data['name'], '_');
 
         $actions = collect(explode(',', $data['actions']))
@@ -38,11 +44,24 @@ class ModuleController extends Controller
             ->values()
             ->all();
 
-        $module = Module::create([
-            'name'    => $data['name'],
-            'slug'    => $slug,
-            'actions' => $actions,
-        ]);
+            // return $actions;
+
+            $isExists = Module::where('name', $data['name'])
+                ->first();
+            if($isExists){
+                    $merge = array_values(array_unique(array_merge($isExists->actions ?? [], $actions)));
+                    $isExists->actions = $merge;
+                    $isExists->save();
+                
+
+            }else{
+                    Module::create([
+                        'name'    => $data['name'],
+                        'slug'    => $slug,
+                        'actions' => $actions,
+                    ]);
+            }
+
 
         foreach ($actions as $action) {
             Permission::firstOrCreate([
@@ -50,9 +69,17 @@ class ModuleController extends Controller
                 'guard_name' => 'web',
             ]);
         }
-
+            DB::commit();
         return back()->with('message', 'Module created.');
+    } catch (ValidationException $e) {
+            DB::rollBack();
+        return back()->with('message', 'Error while creating Module .'.$e->getMessage());
     }
+        
+
+        
+    }
+
 
     public function destroy(Module $module){
         foreach ($module->actions as $action) {

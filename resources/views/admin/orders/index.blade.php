@@ -49,9 +49,22 @@ $params['title'] = 'All Orders';
                                                         <select name="changed_master_status_id"
                                                             id="master_status_id"
                                                         class="form-control">
-                                                            @php
-$shortCutOptions = ['S', 'D', 'R', 'C'];
-                                                            @endphp
+                                                        @php
+                                                            $shortCutOptions = [];
+
+                                                            if (auth()->user()->can('shipped', App\Models\Order::class)) {
+                                                                $shortCutOptions[] = 'S';
+                                                            }
+                                                            if (auth()->user()->can('returned', App\Models\Order::class)) {
+                                                                $shortCutOptions[] = 'R';
+                                                            }
+                                                            if (auth()->user()->can('cancelled', App\Models\Order::class)) {
+                                                                $shortCutOptions[] = 'C';
+                                                            }
+                                                            if (auth()->user()->can('delivered', App\Models\Order::class)) {
+                                                                $shortCutOptions[] = 'D';
+                                                            }
+                                                        @endphp
                                                             <option value="">Select Status</option>
                                                            @forelse ($statuses as $status)
                                                             @if (in_array($status->name, $shortCutOptions))

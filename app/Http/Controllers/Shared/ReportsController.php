@@ -11,6 +11,7 @@ use App\Models\StatusMaster;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
@@ -18,7 +19,6 @@ use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx as WriterXlsx;
 
 class ReportsController extends Controller
 {
@@ -34,6 +34,7 @@ class ReportsController extends Controller
 
     public function index(Request $request)
     {
+        Gate::authorize('viewAny', Order::class);
         // Logic for generating reports and statistics
         $statuses = StatusMaster::select('id', 'meaning')->get();
         $orderRange = $this->orderRange;
@@ -41,7 +42,7 @@ class ReportsController extends Controller
     }
     public function generateOrderReport(Request $request)
     {
-       
+       Gate::authorize('viewAny', Order::class);
        $query = Order::query();
 
         // Apply filters based on the request parameters
@@ -206,7 +207,7 @@ class ReportsController extends Controller
     public function generateStockReport(Request $request)
     {   
         // return $request;
-       
+       Gate::authorize('viewAny', Order::class);
         try {
 
             $request->validate([
@@ -376,6 +377,7 @@ class ReportsController extends Controller
 
     public function stocks(Request $request)
     {
+        Gate::authorize('viewAny', Order::class);
         $products = Product::with(['category:id,name', 'brand:id,name'])->orderBy('name')->get();
         $durations = $this->orderRange; // Reuse the same order range for stock reports
         return view('admin.reports.stocks', compact('durations','products'));
@@ -383,6 +385,7 @@ class ReportsController extends Controller
 
     public function productVariants(Request $request)
     {
+        Gate::authorize('viewAny', Order::class);
         // return $request;
         $request->validate([
             'search.product_id' => 'required|exists:products,id',

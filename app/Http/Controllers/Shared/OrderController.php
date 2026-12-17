@@ -21,6 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -32,6 +33,7 @@ class OrderController extends Controller
     //
     
 public function index(Request $request){
+     Gate::authorize('view', Order::class);
     // Column and table names are read from the model relations, so nothing is guessed:
     //   user()         -> orders.<customer fk>      => users.id
     //   statusMaster() -> orders.<status fk>        => status_masters.id
@@ -261,6 +263,7 @@ public function index(Request $request){
     }
 
     public function create(){
+        Gate::authorize('add', Order::class);
         $customerTypes = CustomerType::where('status', '0')->orderByDesc('id')->get();
         $genders = Gender::all();
 
@@ -298,74 +301,10 @@ public function index(Request $request){
         }
     }
 
-    // public function saveCustomer(CartCutomerRequest $request){
-        
-    //     if ($request->ajax()) {
-    //        $validated = $request->validated();
-    //         //  return $validated;
-    //             try {
-    //                 $sessionId = $request->sessionId;
-    //                 $cartData = $request->session()->get('cartData', []);
 
-    //                 // Keep existing sessionId bucket (including existing products if present)
-    //                 $currentCart = $cartData[$sessionId] ?? [];
-                    
-
-    //                 if (isset($currentCart['customer'])) {
-    //                     $currentCart['customer'] = [];
-    //                 }
-
-    //                 $currentCart['customer'] = $validated;
-
-    //                 $cartData[$sessionId] = $currentCart;
-    //                 $request->session()->put('cartData', $cartData);
-
-    //                 return response()->json([
-    //                     'status' => true,
-    //                     'msg' => 'Customer Information added.',
-    //                     'data' => $cartData[$sessionId],
-    //                 ]);
-    //             } catch (\Throwable $th) {
-    //                 return response()->json([
-    //                     'status' => false,
-    //                     'msg' => 'Please enter all mandatory fields[' . $th->getMessage() . ']',
-    //                 ]);
-    //             }
-    //     }else{
-    //         return response()->json(['status'=>false,'msg'=>'Not a valid method.']);
-    //     }
-       
-    // }
-    // public function getCartData(Request $request){
-    //     if ($request->ajax()) {
-    //         $cartData = $request->session()->get('cartData');
-    //         $returnData = isset($cartData[$request->sessionId]) ? $cartData[$request->sessionId] : [];
-    //         return response()->json(['status'=>true,'data'=>$returnData]);
-    //     }
-    // }
-
-    // public function restoreCartSession(Request $request){
-    //     if ($request->ajax()) {
-    //         $cartData = $request->session()->get('cartData');
-    //         // return $cartData;
-    //         if(isset($cartData[$request->sessionId]['products'])){
-    //             $currentCart = $cartData[$request->sessionId]['products'];
-    //             foreach($cartData[$request->sessionId]['products'] as $prod){
-    //                 if($prod['slug'] != $request->itemId){
-    //                     $currentCart = $prod;
-    //                 }
-
-    //             $cartData[$request->sessionId] = $currentCart;
-    //             $request->session()->put('cartData', $cartData);
-    //             return response()->json(['status'=>true,'msg'=>'delete from session']);
-    //             }
-    //         }else{
-    //             return response()->json(['status'=>true]);
-    //         }
-    //     }
-    // }
    public function orderAction(OrderRequest $request , OrderService $orderService)
     {
+    Gate::authorize('add', Order::class);
         //  return $request;
     if ($request->ajax()) {
         $validated = $request->validated();
